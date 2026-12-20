@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/QuestPackageManager/QPM.Package/refs/heads/main/qpm.schema.json",
   "configVersion": "2.0.0",
   "id": "metacore-bs",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "additionalData": {
     "description": "Beat Saber-specific utilities for mod developers",
     "author": "Metalit",
