@@ -1,6 +1,6 @@
 #include "input.hpp"
 
-#include "metacore/shared/unity.hpp"
+#include "metacore/unity.hpp"
 
 #include "GlobalNamespace/OVRInput.hpp"
 #include "UnityEngine/EventSystems/EventSystem.hpp"

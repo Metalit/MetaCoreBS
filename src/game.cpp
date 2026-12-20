@@ -4,7 +4,7 @@
 #include "internals.hpp"
 #include "main.hpp"
 #include "types.hpp"
-#include "metacore/shared/unity.hpp"
+#include "metacore/unity.hpp"
 
 #include "GlobalNamespace/FadeInOutController.hpp"
 #include "GlobalNamespace/LevelCollectionNavigationController.hpp"

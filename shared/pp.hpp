@@ -1,7 +1,7 @@
 #pragma once
 
 #include "export.h"
-#include "reflectcpp/include/rfl.hpp"
+#include "rfl.hpp"
 
 #include "GlobalNamespace/BeatmapKey.hpp"
 #include "GlobalNamespace/GameplayModifiers.hpp"

@@ -1,12 +1,12 @@
 #pragma once
 
-#if __has_include("bsml/shared/BSML-Lite.hpp")
+#if __has_include("bsml/BSML-Lite.hpp")
 
-#include "bsml/shared/BSML-Lite/TransformWrapper.hpp"
-#include "bsml/shared/BSML/Components/Settings/DropdownListSetting.hpp"
-#include "bsml/shared/BSML/Components/Settings/IncrementSetting.hpp"
-#include "bsml/shared/BSML/Components/Settings/SliderSetting.hpp"
-#include "bsml/shared/BSML/Components/Settings/ToggleSetting.hpp"
+#include "bsml/BSML-Lite/TransformWrapper.hpp"
+#include "bsml/BSML/Components/Settings/DropdownListSetting.hpp"
+#include "bsml/BSML/Components/Settings/IncrementSetting.hpp"
+#include "bsml/BSML/Components/Settings/SliderSetting.hpp"
+#include "bsml/BSML/Components/Settings/ToggleSetting.hpp"
 
 #include "HMUI/IconSegmentedControl.hpp"
 #include "HMUI/InputFieldView.hpp"

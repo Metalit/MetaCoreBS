@@ -17,11 +17,11 @@
 
 namespace MetaCore::Game {
     enum class GameplayMode {
-        None,       // No gameplay scene.
-        Standard,   // Solo and Party.
+        None,  // No gameplay scene.
+        Standard,  // Solo and Party.
         Campaign,
         Multiplayer,
-        Unknown,      // An unrecognized LevelScenesTransitionSetupData subclass.
+        Unknown,  // An unrecognized LevelScenesTransitionSetupData subclass.
     };
 
     /// @brief Current level mode, set before GameplaySceneStarted. Retained through

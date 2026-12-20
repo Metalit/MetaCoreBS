@@ -3,7 +3,7 @@
 #include "game.hpp"
 #include "internals.hpp"
 #include "main.hpp"
-#include "metacore/shared/unity.hpp"
+#include "metacore/unity.hpp"
 
 #include "GlobalNamespace/BeatmapCharacteristicExtensions.hpp"
 #include "GlobalNamespace/BeatmapCharacteristicSO.hpp"

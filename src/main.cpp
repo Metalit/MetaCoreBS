@@ -4,8 +4,8 @@
 #include "hooks.hpp"
 #include "input.hpp"
 #include "types.hpp"
-#include "metacore/shared/unity.hpp"
-#include "scotland2/shared/modloader.h"
+#include "metacore/unity.hpp"
+#include "scotland2/modloader.h"
 
 #include "GlobalNamespace/OVRInput.hpp"
 #include "UnityEngine/GameObject.hpp"

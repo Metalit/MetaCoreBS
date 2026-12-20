@@ -1,7 +1,7 @@
 #pragma once
 
 #include "export.h"
-#include "beatsaber-hook/shared/utils.hpp"
+#include "beatsaber-hook/utils.hpp"
 
 #include <functional>
 #include <string>

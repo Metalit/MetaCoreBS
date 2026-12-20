@@ -8,9 +8,9 @@
 #include "songs.hpp"
 #include "stats.hpp"
 #include "types.hpp"
-#include "beatsaber-hook/shared/hooking.hpp"
-#include "custom-types/shared/coroutine.hpp"
-#include "metacore/shared/unity.hpp"
+#include "beatsaber-hook/hooking.hpp"
+#include "custom-types/coroutine.hpp"
+#include "metacore/unity.hpp"
 
 #include "BeatSaber/Haptics/HapticFeedbackManager.hpp"
 #include "GlobalNamespace/AnnotatedBeatmapLevelCollectionsViewController.hpp"
@@ -291,9 +291,9 @@ MAKE_AUTO_HOOK_MATCH(
 // initialize as soon as the scene is loaded
 MAKE_AUTO_HOOK_MATCH(
     GameScenesManager_PushScenes_Delegate,
-    &GameScenesManager::__c__DisplayClass45_0::_PushScenes_b__1,
+    &GameScenesManager::__c__DisplayClass47_0::_PushScenes_b__1,
     void,
-    GameScenesManager::__c__DisplayClass45_0* self,
+    GameScenesManager::__c__DisplayClass47_0* self,
     Zenject::DiContainer* container
 ) {
     CheckInitialize(self->scenesTransitionSetupData);
@@ -304,9 +304,9 @@ MAKE_AUTO_HOOK_MATCH(
 // initialize on level restarts as well
 MAKE_AUTO_HOOK_MATCH(
     GameScenesManager_ReplaceScenes_Delegate_AfterLoad,
-    &GameScenesManager::__c__DisplayClass48_0::_ReplaceScenes_b__2,
+    &GameScenesManager::__c__DisplayClass50_0::_ReplaceScenes_b__2,
     void,
-    GameScenesManager::__c__DisplayClass48_0* self,
+    GameScenesManager::__c__DisplayClass50_0* self,
     Zenject::DiContainer* container
 ) {
     CheckInitialize(self->scenesTransitionSetupData);
@@ -437,9 +437,9 @@ MAKE_AUTO_HOOK_MATCH(
 // track when gameplay scenes are removed
 MAKE_AUTO_HOOK_MATCH(
     GameScenesManager_PopScenes_Delegate,
-    &GameScenesManager::__c__DisplayClass46_0::_PopScenes_b__0,
+    &GameScenesManager::__c__DisplayClass48_0::_PopScenes_b__0,
     void,
-    GameScenesManager::__c__DisplayClass46_0* self,
+    GameScenesManager::__c__DisplayClass48_0* self,
     Zenject::DiContainer* container
 ) {
     CheckSceneFinish();
@@ -450,9 +450,9 @@ MAKE_AUTO_HOOK_MATCH(
 // track when gameplay scenes are replaced for level restarts
 MAKE_AUTO_HOOK_MATCH(
     GameScenesManager_ReplaceScenes_Delegate_AfterUnload,
-    &GameScenesManager::__c__DisplayClass48_0::_ReplaceScenes_b__0,
+    &GameScenesManager::__c__DisplayClass50_0::_ReplaceScenes_b__3,
     void,
-    GameScenesManager::__c__DisplayClass48_0* self,
+    GameScenesManager::__c__DisplayClass50_0* self,
     Zenject::DiContainer* container
 ) {
     CheckSceneFinish();

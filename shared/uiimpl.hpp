@@ -1,12 +1,12 @@
 #pragma once
 
-#if __has_include("bsml/shared/BSML-Lite.hpp")
+#if __has_include("bsml/BSML-Lite.hpp")
 
 #include "internals.hpp"
 #include "ui.hpp"
-#include "bsml/shared/BSML-Lite.hpp"
-#include "metacore/shared/delegates.hpp"
-#include "metacore/shared/unity.hpp"
+#include "bsml/BSML-Lite.hpp"
+#include "metacore/delegates.hpp"
+#include "metacore/unity.hpp"
 
 #include "HMUI/AnimatedSwitchView.hpp"
 #include "HMUI/ButtonBinder.hpp"

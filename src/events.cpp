@@ -2,7 +2,7 @@
 
 #include "input.hpp"
 #include "main.hpp"
-#include "metacore/shared/maps.hpp"
+#include "metacore/maps.hpp"
 
 static std::map<std::string, std::map<int, int>> customEvents = {};
 static std::map<int, MetaCore::IndexMap<std::function<void()>>> callbacks = {};

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "custom-types/shared/macros.hpp"
+#include "custom-types/macros.hpp"
 
 #include "UnityEngine/EventSystems/IEventSystemHandler.hpp"
 #include "UnityEngine/EventSystems/IPointerUpHandler.hpp"

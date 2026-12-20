@@ -5,9 +5,9 @@
 #include "main.hpp"
 #include "stats.hpp"
 #include "types.hpp"
-#include "beatsaber-hook/shared/listw.hpp"
-#include "metacore/shared/delegates.hpp"
-#include "metacore/shared/unity.hpp"
+#include "beatsaber-hook/listw.hpp"
+#include "metacore/delegates.hpp"
+#include "metacore/unity.hpp"
 
 #include "GlobalNamespace/AudioTimeSyncController.hpp"
 #include "GlobalNamespace/BeatmapCallbacksUpdater.hpp"
@@ -46,10 +46,14 @@ static float timeSinceSlowUpdate;
 
 static Game::GameplayMode ClassifyGameplayMode(ScenesTransitionSetupData* scene) {
     using Mode = Game::GameplayMode;
-    if (!scene || !i2c::try_cast<LevelScenesTransitionSetupData*>(scene)) return Mode::None;
-    if (i2c::try_cast<MultiplayerLevelScenesTransitionSetupData*>(scene)) return Mode::Multiplayer;
-    if (i2c::try_cast<MissionLevelScenesTransitionSetupData*>(scene)) return Mode::Campaign;
-    if (i2c::try_cast<StandardLevelScenesTransitionSetupData*>(scene)) return Mode::Standard;
+    if (!scene || !i2c::try_cast<LevelScenesTransitionSetupData*>(scene))
+        return Mode::None;
+    if (i2c::try_cast<MultiplayerLevelScenesTransitionSetupData*>(scene))
+        return Mode::Multiplayer;
+    if (i2c::try_cast<MissionLevelScenesTransitionSetupData*>(scene))
+        return Mode::Campaign;
+    if (i2c::try_cast<StandardLevelScenesTransitionSetupData*>(scene))
+        return Mode::Standard;
     return Mode::Unknown;
 }
 
