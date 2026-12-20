@@ -301,10 +301,10 @@ MAKE_AUTO_HOOK_MATCH(
     GameScenesManager_PushScenes_Delegate(self, container);
 }
 
-// initialize on level restarts as well
+// In 1.47, b__2 installs early bindings. Wait for b__3 so the gameplay controllers are injected.
 MAKE_AUTO_HOOK_MATCH(
     GameScenesManager_ReplaceScenes_Delegate_AfterLoad,
-    &GameScenesManager::__c__DisplayClass50_0::_ReplaceScenes_b__2,
+    &GameScenesManager::__c__DisplayClass50_0::_ReplaceScenes_b__3,
     void,
     GameScenesManager::__c__DisplayClass50_0* self,
     Zenject::DiContainer* container
@@ -447,10 +447,10 @@ MAKE_AUTO_HOOK_MATCH(
     GameScenesManager_PopScenes_Delegate(self, container);
 }
 
-// track when gameplay scenes are replaced for level restarts
+// The empty transition scene is loaded before b__1 starts presenting the replacement scenes.
 MAKE_AUTO_HOOK_MATCH(
     GameScenesManager_ReplaceScenes_Delegate_AfterUnload,
-    &GameScenesManager::__c__DisplayClass50_0::_ReplaceScenes_b__3,
+    &GameScenesManager::__c__DisplayClass50_0::_ReplaceScenes_b__1,
     void,
     GameScenesManager::__c__DisplayClass50_0* self,
     Zenject::DiContainer* container
