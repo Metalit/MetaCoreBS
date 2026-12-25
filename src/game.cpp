@@ -1,4 +1,6 @@
 #include "game.hpp"
+#include "beatsaber-hook/safeptr.hpp"
+#include "System/Collections/IEnumerator.hpp"
 
 #include "events.hpp"
 #include "internals.hpp"
@@ -51,12 +53,17 @@ std::set<std::string> const& MetaCore::Game::GetScoreSubmissionDisablers() {
     return scoreDisablers;
 }
 
+static safe_ptr<System::Collections::IEnumerator*> cameraFade;
+
 static FadeInOutController* GetFadeInOut() {
     static UnityW<FadeInOutController> fadeInOutController;
     if (!fadeInOutController) {
         fadeInOutController = UnityEngine::Resources::FindObjectsOfTypeAll<FadeInOutController*>().front_or_default();
         if (fadeInOutController)
-            MetaCore::Engine::SetOnDestroy(fadeInOutController, []() { fadeInOutController = nullptr; });
+            MetaCore::Engine::SetOnDestroy(fadeInOutController, []() {
+                cameraFade.clear();
+                fadeInOutController = nullptr;
+            });
     }
     if (!fadeInOutController)
         logger.warn("GetFadeInOut returning null");
@@ -65,19 +72,29 @@ static FadeInOutController* GetFadeInOut() {
 
 static void UpdateFadeInOut(float duration) {
     auto controller = GetFadeInOut();
-    bool fadedOut = controller->_easeValue->value == 0;
-    bool toFadeOut = MetaCore::Game::IsCameraFadedOut();
-    if (fadedOut == toFadeOut)
+    if (!controller)
         return;
-    controller->StopAllCoroutines();
+    const bool toFadeOut = MetaCore::Game::IsCameraFadedOut();
+    const float target = toFadeOut ? 0.0f : 1.0f;
+    const float current = controller->_easeValue->value;
+
+    // Cancel only our previous animation. DelayCallback also runs on this controller.
+    if (cameraFade) {
+        controller->StopCoroutine(cameraFade.ptr());
+        cameraFade.clear();
+    }
     if (duration < 0)
         duration = toFadeOut ? controller->_defaultFadeOutDuration : controller->_defaultFadeInDuration;
-    if (duration == 0)
-        controller->_easeValue->value = toFadeOut ? 0 : 1;
-    else if (toFadeOut)
-        controller->StartCoroutine(controller->Fade(controller->_easeValue->value, 0, duration, 0, controller->_fadeOutCurve, nullptr));
-    else
-        controller->StartCoroutine(controller->Fade(0, 1, duration, controller->_fadeInStartDelay, controller->_fadeInCurve, nullptr));
+    if (duration == 0 || current == target) {
+        controller->inTransition = false;
+        controller->_easeValue->value = target;
+        return;
+    }
+    // A partially complete fade must reverse from the value already on screen.
+    const float delay = toFadeOut ? 0.0f : controller->_fadeInStartDelay;
+    auto curve = toFadeOut ? controller->_fadeOutCurve : controller->_fadeInCurve;
+    cameraFade = controller->Fade(current, target, duration, delay, curve, nullptr);
+    controller->StartCoroutine(cameraFade.ptr());
 }
 
 void MetaCore::Game::SetCameraFadeOut(std::string mod, bool fadeOut, float fadeDuration) {
@@ -86,7 +103,7 @@ void MetaCore::Game::SetCameraFadeOut(std::string mod, bool fadeOut, float fadeD
         cameraDisablers.emplace(std::move(mod));
     else
         cameraDisablers.erase(mod);
-    if (wasEmpty == fadeOut)
+    if (wasEmpty != cameraDisablers.empty())
         UpdateFadeInOut(fadeDuration);
 }
 
