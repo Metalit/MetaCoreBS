@@ -2,6 +2,7 @@
 
 #include "events.hpp"
 #include "game.hpp"
+#include "gameplay.hpp"
 #include "input.hpp"
 #include "internals.hpp"
 #include "main.hpp"
@@ -28,7 +29,9 @@
 #include "GlobalNamespace/MissionDataSO.hpp"
 #include "GlobalNamespace/MissionLevelDetailViewController.hpp"
 #include "GlobalNamespace/MissionNode.hpp"
+#include "GlobalNamespace/MultiplayerLocalActivePlayerFacade.hpp"
 #include "GlobalNamespace/MultiplayerLocalActivePlayerInGameMenuController.hpp"
+#include "GlobalNamespace/MultiplayerPlayersManager.hpp"
 #include "GlobalNamespace/NoteController.hpp"
 #include "GlobalNamespace/NoteCutInfo.hpp"
 #include "GlobalNamespace/PartyFreePlayFlowCoordinator.hpp"
@@ -53,14 +56,41 @@ using namespace MetaCore;
 
 static bool inGameplayScene = false;
 
+static void StartGameplayScene(MultiplayerLocalActivePlayerFacade* localPlayer = nullptr) {
+    logger.debug("gameplay scene start");
+    inGameplayScene = true;
+    Internals::InitializeForPlayer(localPlayer);
+    Events::Broadcast(Events::GameplaySceneStarted);
+}
+
 static void CheckInitialize(ScenesTransitionSetupData* scene) {
     Internals::UpdateGameplayMode(scene);
-    if (Game::GetGameplayMode() == Game::GameplayMode::None)
+    auto mode = Game::GetGameplayMode();
+    if (mode != Game::GameplayMode::None && mode != Game::GameplayMode::Multiplayer)
+        StartGameplayScene();
+}
+
+// Spectators have no local gameplay controllers. Reset the stats without binding to another player.
+MAKE_AUTO_HOOK_MATCH(
+    MultiplayerPlayersManager_SpawnPlayers,
+    &MultiplayerPlayersManager::SpawnPlayers,
+    void,
+    MultiplayerPlayersManager* self,
+    MultiplayerPlayerStartState state,
+    System::Collections::Generic::IReadOnlyList_1<IBeatSaberConnectedPlayer*>* players
+) {
+    MultiplayerPlayersManager_SpawnPlayers(self, state, players);
+    if (Game::GetGameplayMode() == Game::GameplayMode::Multiplayer && !inGameplayScene && !self->activeLocalPlayerFacade)
+        StartGameplayScene();
+}
+
+// The active player spawns after the scene transition. Starting energy is set in Start, after SpawnPlayers returns.
+MAKE_AUTO_HOOK_MATCH(GameEnergyCounter_Start, &GameEnergyCounter::Start, void, GameEnergyCounter* self) {
+    GameEnergyCounter_Start(self);
+    if (Game::GetGameplayMode() != Game::GameplayMode::Multiplayer || inGameplayScene)
         return;
-    logger.debug("gameplay scene start");
-    Internals::Initialize();
-    Events::Broadcast(Events::GameplaySceneStarted);
-    inGameplayScene = true;
+    if (auto localPlayer = self->GetComponentInParent<MultiplayerLocalActivePlayerFacade*>(true))
+        StartGameplayScene(localPlayer);
 }
 
 static void CheckEarlyFinish(LevelCompletionResults::LevelEndAction action) {
@@ -74,10 +104,10 @@ static void CheckEarlyFinish(LevelCompletionResults::LevelEndAction action) {
 }
 
 static void CheckSceneFinish() {
+    Internals::UpdateGameplayMode(nullptr);
     if (!inGameplayScene)
         return;
     logger.debug("gameplay scene finish");
-    Internals::UpdateGameplayMode(nullptr);
     inGameplayScene = false;
     Events::Broadcast(Events::GameplaySceneEnded);
 }

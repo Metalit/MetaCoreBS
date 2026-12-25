@@ -2,6 +2,7 @@
 
 #include "events.hpp"
 #include "game.hpp"
+#include "gameplay.hpp"
 #include "main.hpp"
 #include "stats.hpp"
 #include "types.hpp"
@@ -21,6 +22,7 @@
 #include "GlobalNamespace/LevelScenesTransitionSetupData.hpp"
 #include "GlobalNamespace/MissionLevelScenesTransitionSetupData.hpp"
 #include "GlobalNamespace/MultiplayerLevelScenesTransitionSetupData.hpp"
+#include "GlobalNamespace/MultiplayerLocalActivePlayerFacade.hpp"
 #include "GlobalNamespace/PlayerAllOverallStatsData.hpp"
 #include "GlobalNamespace/PlayerData.hpp"
 #include "GlobalNamespace/PlayerDataModel.hpp"
@@ -156,7 +158,7 @@ static int GetHighScore(PlayerDataModel* data, GameplayCoreSceneSetupData* setup
 }
 
 static float GetHealth(ScoreController* controller) {
-    if (!controller)
+    if (!controller || !controller->_gameEnergyCounter)
         return 1;
     return controller->_gameEnergyCounter->energy;
 }
@@ -254,14 +256,29 @@ void Internals::UpdateGameplayMode(ScenesTransitionSetupData* scene) {
     gameplayMode = ClassifyGameplayMode(scene);
 }
 
+template <class T>
+static T* FindPlayerComponent(MultiplayerLocalActivePlayerFacade* localPlayer) {
+    if (localPlayer)
+        return localPlayer->GetComponentInChildren<T*>(true);
+    return Internals::gameplayMode == Game::GameplayMode::Multiplayer ? nullptr : Object::FindObjectOfType<T*>(true);
+}
+
 void Internals::Initialize() {
-    auto beatmapCallbacksUpdater = Object::FindObjectOfType<BeatmapCallbacksUpdater*>(true);
+    InitializeForPlayer(nullptr);
+}
+
+void Internals::InitializeForPlayer(MultiplayerLocalActivePlayerFacade* localPlayer) {
+    bool spectator = gameplayMode == Game::GameplayMode::Multiplayer && !localPlayer;
+    auto beatmapCallbacksUpdater = FindPlayerComponent<BeatmapCallbacksUpdater>(localPlayer);
+    if (beatmapCallbacksUpdater &&
+        (!beatmapCallbacksUpdater->_beatmapCallbacksController || !beatmapCallbacksUpdater->_beatmapCallbacksController->_beatmapData))
+        beatmapCallbacksUpdater = nullptr;
     auto playerDataModel = Object::FindObjectOfType<PlayerDataModel*>(true);
 
-    auto setupData = FindSceneSetupData();
+    auto setupData = spectator ? nullptr : FindSceneSetupData();
 
     // out of order since we use it
-    scoreController = Object::FindObjectOfType<ScoreController*>(true);
+    scoreController = FindPlayerComponent<ScoreController>(localPlayer);
 
     modifiers = scoreController ? scoreController->_gameplayModifiers : nullptr;
 
@@ -274,14 +291,14 @@ void Internals::Initialize() {
     audioTimeSyncController = scoreController ? scoreController->_audioTimeSyncController : nullptr;
     beatmapCallbacksController = beatmapCallbacksUpdater ? beatmapCallbacksUpdater->_beatmapCallbacksController : nullptr;
     beatmapObjectManager = scoreController ? scoreController->_beatmapObjectManager : nullptr;
-    comboController = Object::FindObjectOfType<ComboController*>(true);
+    comboController = FindPlayerComponent<ComboController>(localPlayer);
     gameEnergyCounter = scoreController ? i2c::try_cast<GameEnergyCounter*>(scoreController->_gameEnergyCounter) : nullptr;
-    saberManager = Object::FindObjectOfType<SaberManager*>(true);
+    saberManager = FindPlayerComponent<SaberManager>(localPlayer);
     mainCamera = Camera::get_main();
 
     referencesValid = setupData && scoreController && beatmapCallbacksUpdater && comboController && gameEnergyCounter && saberManager && mainCamera;
 
-    if (!referencesValid)
+    if (!referencesValid && !spectator)
         logger.critical(
             "Not all expected references were found! Got: {} {} {} {} {} {} {}",
             (bool) setupData,
